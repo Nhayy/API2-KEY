@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lỗi <%= status %> - Quản lý Key</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-box">
+      <div class="error-icon">
+        <svg width="64" height="64" viewBox="0 0 24 24" aria-label="lỗi">
+          <path d="M18 6L6 18M6 6l12 12" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1>Lỗi <%= status %></h1>
+      <p class="error-message"><%= message %></p>
+      <a href="/dashboard" class="btn btn-primary">Về trang chủ</a>
+    </div>
+  </div>
+</body>
+</html>

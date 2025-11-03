@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bảng điều khiển - Quản lý Key</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Quản lý Key API</h1>
+      <div class="header-actions">
+        <span class="username">Xin chào: <%= username %></span>
+        <form method="POST" action="/logout" style="display: inline;">
+          <button type="submit" class="btn btn-secondary btn-small">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-label="đăng xuất">
+              <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Đăng xuất
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <div class="section">
+      <h2>Tạo Key mới</h2>
+      <form method="POST" action="/keys/create" class="create-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="expires_at">Ngày hết hạn (tùy chọn)</label>
+            <input type="datetime-local" id="expires_at" name="expires_at">
+          </div>
+          
+          <div class="form-group">
+            <label for="uses_left">Số lượt dùng (tùy chọn)</label>
+            <input type="number" id="uses_left" name="uses_left" min="1" placeholder="Không giới hạn">
+          </div>
+          
+          <div class="form-group">
+            <label for="max_devices">Giới hạn thiết bị (tùy chọn)</label>
+            <input type="number" id="max_devices" name="max_devices" min="1" placeholder="Không giới hạn">
+            <small class="form-help">Số thiết bị (IP) tối đa có thể sử dụng key này</small>
+          </div>
+          
+          <div class="form-group">
+            <label for="owner_note">Ghi chú (tùy chọn)</label>
+            <input type="text" id="owner_note" name="owner_note" placeholder="Mô tả hoặc mục đích">
+          </div>
+          
+          <div class="form-group">
+            <label>&nbsp;</label>
+            <button type="submit" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-label="thêm">
+                <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              Tạo Key
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <h2>Danh sách API Key</h2>
+        <div class="search-export">
+          <form method="GET" action="/dashboard" class="search-form">
+            <input type="text" name="q" placeholder="Tìm kiếm key..." value="<%= search %>">
+            <button type="submit" class="btn btn-secondary btn-small">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-label="tìm kiếm">
+                <circle cx="11" cy="11" r="8" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M21 21l-4.35-4.35" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              Tìm
+            </button>
+          </form>
+          
+          <a href="/keys/export.csv" class="btn btn-secondary btn-small">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-label="tải xuống">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Xuất CSV
+          </a>
+        </div>
+      </div>
+
+      <% if (keys.length === 0) { %>
+        <p class="no-data">Chưa có key nào. Hãy tạo key đầu tiên ở phía trên.</p>
+      <% } else { %>
+        <div class="keys-list">
+          <% keys.forEach(key => { %>
+            <div class="key-card">
+              <div class="key-header">
+                <div class="key-info">
+                  <code class="key-value"><%= key.key %></code>
+                  <% if (key.status === 'active') { %>
+                    <span class="badge badge-success">
+                      <svg width="12" height="12" viewBox="0 0 24 24" aria-label="hoạt động">
+                        <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      Hoạt động
+                    </span>
+                  <% } else { %>
+                    <span class="badge badge-danger">
+                      <svg width="12" height="12" viewBox="0 0 24 24" aria-label="đã khóa">
+                        <path d="M18 6L6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                      </svg>
+                      Đã khóa
+                    </span>
+                  <% } %>
+                </div>
+                <div class="key-actions">
+                  <% if (key.status === 'active') { %>
+                    <form method="POST" action="/keys/<%= key.id %>/revoke" style="display: inline;">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit" class="btn btn-warning btn-small" title="Khóa key">
+                        <svg width="14" height="14" viewBox="0 0 24 24">
+                          <path d="M18 6L6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        Khóa
+                      </button>
+                    </form>
+                  <% } else { %>
+                    <form method="POST" action="/keys/<%= key.id %>/reactivate" style="display: inline;">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit" class="btn btn-success btn-small" title="Kích hoạt lại">
+                        <svg width="14" height="14" viewBox="0 0 24 24">
+                          <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Mở khóa
+                      </button>
+                    </form>
+                  <% } %>
+                  
+                  <% if (key.max_devices && key.device_count > 0) { %>
+                    <form method="POST" action="/keys/<%= key.id %>/reset-devices" style="display: inline;" onsubmit="return confirm('Bạn có chắc muốn xóa danh sách thiết bị của key này?');">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit" class="btn btn-secondary btn-small" title="Đặt lại thiết bị">
+                        <svg width="14" height="14" viewBox="0 0 24 24">
+                          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                          <path d="M3 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Đặt lại TB
+                      </button>
+                    </form>
+                  <% } %>
+                  
+                  <form method="POST" action="/keys/<%= key.id %>/delete" style="display: inline;" onsubmit="return confirm('Bạn có chắc muốn xóa key này?');">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" class="btn btn-danger btn-small" title="Xóa key">
+                      <svg width="14" height="14" viewBox="0 0 24 24">
+                        <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      Xóa
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <div class="key-details">
+                <div class="detail-row">
+                  <span class="detail-label">Ngày tạo:</span>
+                  <span class="detail-value"><%= new Date(key.created_at).toLocaleString('vi-VN') %></span>
+                </div>
+                
+                <% if (key.expires_at) { %>
+                  <div class="detail-row">
+                    <span class="detail-label">Hết hạn:</span>
+                    <span class="detail-value <%= new Date(key.expires_at) < new Date() ? 'text-danger' : '' %>">
+                      <%= new Date(key.expires_at).toLocaleString('vi-VN') %>
+                    </span>
+                  </div>
+                <% } %>
+                
+                <div class="detail-row">
+                  <span class="detail-label">Số lượt còn:</span>
+                  <span class="detail-value">
+                    <% if (key.uses_left !== null) { %>
+                      <%= key.uses_left %> lượt
+                    <% } else { %>
+                      Không giới hạn
+                    <% } %>
+                  </span>
+                </div>
+                
+                <% if (key.max_devices !== null) { %>
+                  <div class="detail-row">
+                    <span class="detail-label">Thiết bị:</span>
+                    <span class="detail-value">
+                      <%= key.device_count %>/<%= key.max_devices %> thiết bị
+                    </span>
+                  </div>
+                <% } %>
+                
+                <% if (key.owner_note) { %>
+                  <div class="detail-row">
+                    <span class="detail-label">Ghi chú:</span>
+                    <span class="detail-value"><%= key.owner_note %></span>
+                  </div>
+                <% } %>
+              </div>
+
+              <% if (key.devices && key.devices.length > 0) { %>
+                <div class="devices-section">
+                  <h4>Thiết bị đã sử dụng:</h4>
+                  <div class="devices-list">
+                    <% key.devices.forEach(device => { %>
+                      <div class="device-item">
+                        <div class="device-ip">
+                          <svg width="14" height="14" viewBox="0 0 24 24">
+                            <rect x="2" y="3" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+                            <path d="M8 21h8M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                          </svg>
+                          <code><%= device.ip_address %></code>
+                        </div>
+                        <div class="device-stats">
+                          <span class="device-stat" title="Số lần sử dụng">
+                            <svg width="12" height="12" viewBox="0 0 24 24">
+                              <path d="M9 11l3 3L22 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                              <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <%= device.use_count %> lượt
+                          </span>
+                          <span class="device-stat" title="Lần dùng cuối">
+                            <svg width="12" height="12" viewBox="0 0 24 24">
+                              <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
+                              <path d="M12 6v6l4 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <%= new Date(device.last_used).toLocaleString('vi-VN') %>
+                          </span>
+                        </div>
+                      </div>
+                    <% }) %>
+                  </div>
+                </div>
+              <% } %>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+    <footer class="footer">
+      <p>Hệ thống quản lý API Key - Quản lý key an toàn và hiệu quả</p>
+    </footer>
+  </div>
+</body>
+</html>
